@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: hm-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_HOST:127.0.0.1}:${NACOS_PORT:8848}
+    gateway:
+      discovery:
+        locator:
+          enabled: true          # 开启基于 Nacos 的动态路由
+          lower-case-service-id: true
+      routes:
+        - id: hmdp-service
+          uri: lb://hmdp         # lb:// 表示负载均衡，hmdp 是服务名
+          predicates:
+            - Path=/api/**
+          filters:
+            - StripPrefix=1      # 去掉 /api 前缀再转发
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.cloud.gateway: debug
